@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.env
+.env.*
+.DS_Store
+*.swp
+*.swo
+*~
+.databricks/
+.bundle/

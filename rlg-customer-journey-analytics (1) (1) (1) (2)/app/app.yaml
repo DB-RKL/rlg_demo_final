@@ -1,0 +1,41 @@
+command:
+  - uvicorn
+  - backend.main:app
+  - --host
+  - 0.0.0.0
+  - --port
+  - "8000"
+env:
+  - name: DATABRICKS_CATALOG
+    value: serverless_stable_n047pw_catalog
+  - name: DATABRICKS_SCHEMA
+    value: ga4_analytics
+  - name: LAKEBASE_HOST
+    value: ep-wild-bonus-d2hsuwee.database.us-east-1.cloud.databricks.com
+  - name: LAKEBASE_DB
+    value: royal_london_app
+  - name: USE_LAKEBASE
+    value: "true"
+  - name: LAKEBASE_INSTANCE
+    value: rlg-lakebase
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: c28b7d217c320d9a
+  - name: GENIE_SPACE_ID
+    value: 01f13996149e181887a1d1f09b14f27c
+resources:
+  - name: sql-warehouse
+    type: sql_warehouse
+    sql_warehouse:
+      id: c28b7d217c320d9a
+      permission: CAN_USE
+  - name: genie-space
+    type: genie_space
+    genie_space:
+      id: 01f13996149e181887a1d1f09b14f27c
+      permission: CAN_RUN
+  - name: lakebase-db
+    type: postgres
+    postgres:
+      branch: projects/rlg-lakebase/branches/production
+      database: projects/rlg-lakebase/branches/production/databases/db-2vul-4c23mx7ffi
+      permission: CAN_CONNECT_AND_CREATE

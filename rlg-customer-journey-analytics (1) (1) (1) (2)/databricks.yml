@@ -1,0 +1,86 @@
+bundle:
+  name: royal_london_ga4_demo
+
+workspace:
+  root_path: /Workspace/Users/${workspace.current_user.userName}/royal-london-ga4-demo
+
+resources:
+  apps:
+    rlg_demo:
+      name: __APP_NAME__
+      source_code_path: ./app
+
+  jobs:
+    rlg_setup_pipeline:
+      name: "RLG Demo - Full Setup"
+      tasks:
+        - task_key: setup_schema
+          notebook_task:
+            notebook_path: ./notebooks/00_setup.py
+            base_parameters:
+              catalog: __CATALOG__
+              schema: __SCHEMA__
+              app_name: __APP_NAME__
+            source: WORKSPACE
+          environment_key: Default
+
+        - task_key: generate_data
+          depends_on:
+            - task_key: setup_schema
+          notebook_task:
+            notebook_path: ./notebooks/01_generate_synthetic_data.py
+            base_parameters:
+              catalog: __CATALOG__
+              schema: __SCHEMA__
+            source: WORKSPACE
+          environment_key: Default
+
+        - task_key: isa_analytics
+          depends_on:
+            - task_key: generate_data
+          notebook_task:
+            notebook_path: ./notebooks/02_isa_journey_analytics.py
+            base_parameters:
+              catalog: __CATALOG__
+              schema: __SCHEMA__
+            source: WORKSPACE
+          environment_key: Default
+
+        - task_key: behavioral
+          depends_on:
+            - task_key: isa_analytics
+          notebook_task:
+            notebook_path: ./notebooks/03_behavioral_analytics.py
+            base_parameters:
+              catalog: __CATALOG__
+              schema: __SCHEMA__
+            source: WORKSPACE
+          environment_key: Default
+
+        - task_key: churn_model
+          depends_on:
+            - task_key: behavioral
+          notebook_task:
+            notebook_path: ./notebooks/04_churn_model.py
+            base_parameters:
+              catalog: __CATALOG__
+              schema: __SCHEMA__
+            source: WORKSPACE
+          environment_key: Default
+
+        - task_key: sync_to_lakebase
+          depends_on:
+            - task_key: churn_model
+          notebook_task:
+            notebook_path: ./notebooks/06_sync_to_lakebase.py
+            base_parameters:
+              catalog: __CATALOG__
+              schema: __SCHEMA__
+              lakebase_instance: __LAKEBASE_INSTANCE__
+            source: WORKSPACE
+          environment_key: Default
+
+      environments:
+        - environment_key: Default
+          spec:
+            client: "1"
